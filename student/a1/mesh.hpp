@@ -27,19 +27,23 @@ inline std::vector<Vertex> houseVertices()
     // A2 rotates/scales about this local origin, then places it at Object::position in TRS mode.
     // Center the whole house, not each roof/wall/door/window separately.
     // The starter roof below is only a drawing check; it is not a centered complete house.
-    return {{-.55f,.25f,1,.3f,.3f},{.55f,.25f,1,.3f,.3f},{0,.7f,1,.3f,.3f}};
+    return { {-0.5f,0.1f,1,1,0},{-0.5f,-0.5f,1,1,0},{0.5f,-0.5f,1,1,0},{0.5f,0.1f,1,1,0}
+   ,{0.0f,0.5f,1,0,0},{-0.1f,-0.5f,0,0,0},{0.1f,-0.5f,0,0,0},{0.1f,-0.1f,0,0,0}
+   ,{-0.1f,-0.1f,0,0,0},{-0.4f,0.0f,0,0,1},{-0.4f,-0.2f,0,0,1},{-0.2f,-0.2f,0,0,1}
+    ,{-0.2f,0.0f,0,0,1} };
 }
 inline std::vector<unsigned> houseIndices()
 {
     // TODO A1.2: add triangle indices for all four house parts.
     // Hint: Add vertex indices to std::vector<unsigned>, with three indices per triangle.
-    return {0,1,2};
+    return{0,1,2, 0,2,3, 0,3,4, 5,6,7, 5,7,8, 9,10,11 ,9,11,12};
 }
 inline void createMesh(Mesh& mesh,const std::vector<Vertex>& vertices,const std::vector<unsigned>& indices)
 {
     require(mesh.vao==0,"Create each immutable mesh only once");
     if(vertices.empty()||indices.empty())
         return;
+
     // TODO A1.3: glCreateBuffers + glNamedBufferStorage for VBO/EBO; byte sizes, flags=0.
     // Hint: Use glCreateBuffers(count, names) and glNamedBufferStorage(buffer, byteSize, data, flags). Use size() * sizeof(element type) and data().
     // Create names in mesh.vbo / mesh.ebo and upload the supplied arrays.
@@ -49,13 +53,29 @@ inline void createMesh(Mesh& mesh,const std::vector<Vertex>& vertices,const std:
     // TODO A1.5: configure position (location 0, 2 floats) and color (location 1, 3 floats).
     // Hint: Use glVertexArrayAttribFormat, glVertexArrayAttribBinding, and glEnableVertexArrayAttrib. Use offsetof(Vertex, x) / offsetof(Vertex, r) for byte offsets.
     // Both attributes use VBO binding index 0. u/v are not enabled yet.
-    mesh.indexCount=GLsizei(indices.size());
+    mesh.indexCount = GLsizei(indices.size());
+    glCreateBuffers(1, &mesh.vbo);
+    glNamedBufferStorage(mesh.vbo, GLsizeiptr(vertices.size() * sizeof(Vertex)), vertices.data(), 0);
+    glCreateBuffers(1, &mesh.ebo);
+    glNamedBufferStorage(mesh.ebo, GLsizeiptr(indices.size() * sizeof(unsigned)), indices.data(), 0);
+    glCreateVertexArrays(1, &mesh.vao);
+    glVertexArrayVertexBuffer(mesh.vao, 0, mesh.vbo, 0, GLsizei(sizeof(Vertex)));
+    glVertexArrayElementBuffer(mesh.vao, mesh.ebo);
+    glVertexArrayAttribFormat(mesh.vao, 0, 2, GL_FLOAT, GL_FALSE, GLuint(offsetof(Vertex, x)));
+    glVertexArrayAttribBinding(mesh.vao, 0, 0);
+    glEnableVertexArrayAttrib(mesh.vao, 0);
+    glVertexArrayAttribFormat(mesh.vao, 1, 3, GL_FLOAT, GL_FALSE, GLuint(offsetof(Vertex, r)));
+    glVertexArrayAttribBinding(mesh.vao, 1, 0);
+    glEnableVertexArrayAttrib(mesh.vao, 1);
 }
 inline void drawMesh(const Mesh& mesh)
 {
     if(!mesh.vao)
-        return; // Keeps an unfinished starter runnable.
+        return; 
+    // Keeps an unfinished starter runnable.
     // TODO A1.6: bind VAO and issue the indexed draw call.
     // Hint: Use glBindVertexArray followed by glDrawElements(mode, count, type, indices), with GL_TRIANGLES, GL_UNSIGNED_INT, and nullptr for the EBO start offset.
     // Count means number of indices, not number of triangles.
+    glBindVertexArray(mesh.vao);
+     glDrawElements(GL_TRIANGLES, mesh.indexCount, GL_UNSIGNED_INT, nullptr) ;
 }
