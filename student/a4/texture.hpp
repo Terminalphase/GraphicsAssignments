@@ -113,9 +113,9 @@ inline void drawSprite(const Sprite& sprite, GLuint program, UvRect uv)
     // Hint: Use glBindTextureUnit, glGetUniformLocation, glProgramUniform1i (sampler and bool), and glProgramUniform2f (UV). The sampler value is a texture unit number, not a texture ID.
     // Reuse drawObject for model upload and indexed drawing.
     glBindTextureUnit(0, sprite.texture->id);
-    glProgramUniform1i(program, glGetUniformLocation(program, "uTexture"), 0);
-    glProgramUniform1i(program, glGetUniformLocation(program, "uTextured"), 1);
-    glProgramUniform2f(program, glGetUniformLocation(program, "uUvOffset"), uv.offset.x, uv.offset.y);
-    glProgramUniform2f(program, glGetUniformLocation(program, "uUvScale"), uv.scale.x, uv.scale.y);
+    glProgramUniform1i(program, glGetUniformLocation(program,"uTexture"), 0);
+    glProgramUniform1i(program, glGetUniformLocation(program,"uTextured"), 1);
+    glProgramUniform2f(program, glGetUniformLocation(program,"uUvOffset"), uv.offset.x, uv.offset.y);
+    glProgramUniform2f(program, glGetUniformLocation(program,"uUvScale"), uv.scale.x, uv.scale.y);
     drawObject(sprite.object, program);
 }
